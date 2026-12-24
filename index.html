@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1c4a93">
+<title>Track Record</title>
+<meta name="author" content="Astrobytes">
+<meta name="description" content="Tap in your routes as you build, watch the live scoreboard, then reveal your secret tickets together. An unofficial scorekeeper for Ticket to Ride.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Track Record">
+<meta property="og:title" content="Track Record">
+<meta property="og:description" content="Tap in your routes as you build, watch the live scoreboard, then reveal your secret tickets together. An unofficial scorekeeper for Ticket to Ride.">
+<meta property="og:image" content="https://astro-bytes.github.io/track-record/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A red and yellow steam engine beside the words Track Record">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Track Record">
+<link rel="stylesheet" href="style.css">
+<style>
+:root{--main:#1c4a93;--deep:#12326a;--gold:#ffcf4d;--ink:#0d2450;--soft:#d3e2fa}
+#routes{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.routes{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+#routes button,.routes button{padding:4px 0;min-height:58px;border-radius:12px;font-size:22px;line-height:1.1}
+#routes small,.routes small{display:block;font-size:14px;font-weight:600}
+#claimRow{margin-top:8px}
+#claim{min-height:58px;font-size:19px;border-radius:18px}
+#station{flex:0 0 42%}
+#news.alert{background:var(--gold);color:var(--ink);border-radius:12px;padding:8px 10px;margin:8px 0}
+#longBox{background:var(--deep);border-radius:16px;padding:12px 14px;margin-top:10px}
+#longBox h2{margin:0 0 8px}
+#longList{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+#longList button{min-height:46px;padding:4px 8px;font-size:16px;overflow-wrap:anywhere}
+.ticket{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--deep)}
+.ticket b{flex:1;font-size:22px}
+.ticket button{width:auto;min-height:44px;padding:0 12px;border-radius:12px;font-size:16px}
+.ticket .x{width:44px;padding:0}
+#ticketAdd button{width:96px;flex:none}
+.narrow.wide th:first-child{width:74px;text-align:left}
+@media(max-width:340px){.stats span{font-size:13px}}
+</style>
+</head>
+<body>
+<div id="offline" hidden><span id="offlineText" role="status"></span><button id="reconnect">Reconnect</button></div>
+<main>
+  <section id="home">
+    <h1>Track Record</h1>
+    <p>Live scores and secret tickets for your Ticket to Ride game.</p>
+    <button id="resume" class="gold" hidden>Resume your game</button>
+    <button id="rejoin" class="gold" hidden></button>
+    <label for="name">Your name</label>
+    <input id="name" maxlength="16" autocomplete="nickname">
+    <form id="joinForm">
+      <label for="joinCode">Game code</label>
+      <div class="row">
+        <input id="joinCode" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false">
+        <button class="gold">Join game</button>
+      </div>
+    </form>
+    <form id="createForm" class="box">
+      <h2 style="margin-top:0">Or start a new game</h2>
+      <p style="margin:0">You'll be the host and pick the setup next. You can play too. The game runs on this phone, so keep this page open.</p>
+      <button style="margin-top:16px">Create game</button>
+    </form>
+    <div class="links"><button class="link openHelp">How to host and play</button><button id="openHistory" class="link" hidden>Past games</button></div>
+    <footer>
+      <p>Made by Astrobytes</p>
+      <p>Unofficial. Not affiliated with or endorsed by Days of Wonder or Asmodee.</p>
+      <p>&copy; 2026 Astrobytes. All rights reserved.</p>
+      <nav aria-label="Legal"><a href="terms.html">Terms and Conditions</a><a href="privacy.html">Privacy Policy</a></nav>
+    </footer>
+  </section>
+
+  <section id="history" hidden>
+    <div class="bar"><button id="closeHistory" aria-label="Close past games">✕</button><h1>Past games</h1></div>
+    <div id="pastList"></div>
+    <p style="margin-top:14px;color:var(--soft)">Saved only on this phone, in this browser. Up to 30 games are kept.</p>
+  </section>
+
+  <header id="bar" hidden>
+    <button id="leave" aria-label="Leave game">✕</button>
+    <h1 id="title"></h1>
+    <button id="undo">Undo</button>
+  </header>
+
+  <section id="lobby" hidden>
+    <div id="invite" class="box">
+      <div id="qr"></div>
+      <div><p>To join, scan this or go to <b id="addr"></b></p><div id="code"></div></div>
+    </div>
+    <div class="row"><button id="share">Share invite</button><button id="start" class="gold">Start game</button></div>
+    <p id="setupLine"></p>
+    <button id="openSetup" class="link">Change setup</button>
+    <p id="lobbyWait" style="margin-top:12px">Waiting for the host to start.</p>
+
+  </section>
+
+  <section id="game" hidden>
+    <div class="stats">
+      <div><span>Trains left</span><b id="trains"></b></div>
+      <div><span>Your score</span><b id="mine" class="big"></b></div>
+      <div><span id="thirdLabel"></span><b id="third"></b></div>
+    </div>
+    <div id="news" role="status"></div>
+    <div id="routes"></div>
+    <div id="claimRow" class="row"><button id="station">Build station</button><button id="claim" class="gold"></button></div>
+    <button id="myTickets" style="margin-top:8px"></button>
+    <div id="longBox"><h2>Who has the longest route?</h2><div id="longList"></div></div>
+    <button id="advance" class="gold" style="margin-top:8px"></button>
+    <div id="endButtons" class="row"><button id="again" class="gold">Play again</button><button id="save">Save scores</button></div>
+  </section>
+
+  <section id="table" hidden>
+    <div class="listHead"><h2 id="listTitle">Players</h2><span id="tally"></span></div>
+    <ol id="players"></ol>
+    <p id="editHint" style="margin-top:10px" hidden>To take someone out, tap the ✕ next to their name.</p>
+
+    <button id="endEarly" style="margin-top:10px" hidden>End game early</button>
+    <form id="addForm" hidden>
+      <label for="addName">Add someone without a phone</label>
+      <div class="row"><input id="addName" maxlength="16" autocomplete="off" placeholder="Their name"><button>Add</button></div>
+      <p style="margin-top:8px">You'll add their routes and tickets on this phone.</p>
+    </form>
+    <button id="done" class="gold" hidden>Done</button>
+    <div class="links">
+      <button id="edit" class="link">Players</button>
+      <button id="openSheet" class="link">Score sheet</button>
+      <button id="openRules" class="link">Rules</button>
+      <button class="link openHelp">Help</button>
+    </div>
+    <p id="gameCode">Join code <b></b></p>
+  </section>
+</main>
+<dialog id="help" aria-labelledby="helpTitle">
+  <div class="bar"><button aria-label="Close">✕</button><h1 id="helpTitle">How to play</h1></div>
+  <h2>If you're hosting</h2>
+  <ol>
+    <li>Type your name and tap <b>Create game</b>.</li>
+    <li>Tap <b>Change setup</b> to pick the USA or Europe map.</li>
+    <li>Show people the QR code, or share the joining steps below.</li>
+    <li>Tap <b>Players</b> to add people without a phone.</li>
+    <li>Tap <b>Start game</b>.</li>
+    <li>For anyone without a phone, tap <b>Add</b> next to their name when they build.</li>
+    <li>After everyone's last turn, tap <b>Count tickets</b>.</li>
+    <li>Pick who has the longest route, then tap <b>Reveal scores</b>.</li>
+  </ol>
+  <p>The game runs on your phone, so keep this page open and your phone charged. If it closes, open the site again and tap <b>Resume your game</b>.</p>
+  <h2>If you're joining</h2>
+  <ol>
+    <li>Get on the same Wi-Fi as the host.</li>
+    <li>Scan the host's QR code or open their link.</li>
+    <li>Type your name and tap <b>Join game</b>. If your phone asks about local network access, tap <b>Allow</b>.</li>
+  </ol>
+  <button id="shareSteps" class="gold">Share joining steps</button>
+  <h2>Playing</h2>
+  <ol>
+    <li>When you claim a route, tap its length, then <b>Claim</b>. If you tap the wrong one, tap <b>Undo</b>.</li>
+    <li>Note your tickets at any time with <b>My tickets</b>. Nobody else can see them.</li>
+    <li>When someone has 2 trains or fewer, every phone says it's the last turn.</li>
+    <li>At the end, mark each ticket <b>Made</b> or <b>Missed</b> and hand them in. All the scores appear together.</li>
+  </ol>
+  <p>Once you're in a game, tap <b>Rules</b> for a quick guide to the setup your host picked.</p>
+</dialog>
+<dialog id="rules" aria-labelledby="rulesTitle">
+  <div class="bar"><button aria-label="Close">✕</button><h1 id="rulesTitle">Rules</h1></div>
+  <div id="rulesBody"></div>
+</dialog>
+<dialog id="setup" aria-labelledby="setupTitle">
+  <div class="bar"><button aria-label="Close without saving">✕</button><h1 id="setupTitle">Setup</h1></div>
+  <form id="setupForm">
+    <label for="map">Map</label>
+    <select id="map"></select>
+    <p id="mapAbout" style="margin:6px 0 0;color:var(--soft)"></p>
+    <button class="gold" style="margin-top:14px">Use this setup</button>
+  </form>
+</dialog>
+<dialog id="sheet" aria-labelledby="sheetTitle">
+  <div class="bar"><button aria-label="Close">✕</button><h1 id="sheetTitle">Score sheet</h1></div>
+  <table id="sheetTable"></table>
+</dialog>
+<dialog id="build" aria-labelledby="buildTitle">
+  <div class="bar"><button aria-label="Close">✕</button><h1 id="buildTitle"></h1></div>
+  <p id="buildLeft" style="text-align:center;margin:8px 0"></p>
+  <div id="buildRoutes" class="routes"></div>
+  <button id="buildClaim" class="gold" style="margin-top:10px"></button>
+  <button id="buildStation" style="margin-top:10px">Build station</button>
+  <button id="buildUndo" style="margin-top:10px">Undo their last build</button>
+  <button id="buildTickets" style="margin-top:10px">Their tickets</button>
+</dialog>
+<dialog id="ticketForm" aria-labelledby="ticketTitle">
+  <div class="bar"><button aria-label="Close without saving">✕</button><h1 id="ticketTitle"></h1></div>
+  <p id="ticketNote" style="margin:8px 0 12px"></p>
+  <form id="ticketAdd" class="row"><input id="ticketValue" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="Ticket points" aria-label="Ticket points"><button>Add</button></form>
+  <div id="ticketList" style="margin-top:12px"></div>
+  <div class="foot"><button id="ticketSave" class="gold"></button></div>
+</dialog>
+<div id="err" role="alert" hidden></div>
+
+<script src="qrcode.js"></script>
+<script src="peerjs.min.js"></script>
+<script src="game.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
