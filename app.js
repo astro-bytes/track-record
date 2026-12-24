@@ -45,7 +45,7 @@ function newsLine(s) {
     return `Last turn! ${list(low)} ${low.length > 1 || low[0] === 'You' ? 'are' : 'is'} nearly out of trains.`;
   }
   const n = s.news, p = n && s.players.find(x => x.id === n.who);
-  if (!p) return 'Claimed a route? Tap its length.';
+  if (!p) return 'Claimed a route on the board? Add it here.';
   // Kept short so it stays on one line and the buttons below don't move.
   const what = n.route ? plural(n.route, 'train') : 'station';
   return `${nameOf(s, p)}: ${n.undo ? 'undid ' : ''}${what}${n.route && !n.undo ? `, +${Game.POINTS[n.route]}` : ''}`;
@@ -108,12 +108,12 @@ function render() {
   $('third').textContent = europe ? me.stations : me.tickets.length;
   $('news').textContent = newsLine(s);
   $('news').className = s.phase === 'last' ? 'alert' : '';
-  $('routes').hidden = $('claimRow').hidden = !build;
+  $('routeAsk').hidden = $('routes').hidden = $('claimRow').hidden = !build;
   if (build) drawRoutes($('routes'), s, me, picked);
   $('station').hidden = !europe;
   $('station').disabled = cut || me.stations < 1;
   $('claim').disabled = cut || !picked;
-  $('claim').textContent = picked ? `Claim ${picked} for +${Game.POINTS[picked]}` : 'Pick a route';
+  $('claim').textContent = picked ? `Add route, +${Game.POINTS[picked]}` : 'Add a route';
   $('myTickets').hidden = s.phase === 'over';
   $('myTickets').disabled = cut;
   $('myTickets').className = s.phase === 'tickets' && !me.done ? 'gold' : '';
@@ -144,7 +144,7 @@ function drawBuild() {
   $('buildLeft').textContent = `${plural(p.trains, 'train')} left${mapOf(s).stations ? `, ${plural(p.stations, 'station')} left` : ''}`;
   drawRoutes($('buildRoutes'), s, p, helpPick);
   $('buildClaim').disabled = !helpPick;
-  $('buildClaim').textContent = helpPick ? `Claim ${helpPick} for +${Game.POINTS[helpPick]}` : 'Tap a route length';
+  $('buildClaim').textContent = helpPick ? `Add route, +${Game.POINTS[helpPick]}` : 'Add a route';
   $('buildStation').hidden = !mapOf(s).stations;
   $('buildStation').disabled = p.stations < 1;
   $('buildUndo').disabled = !p.moves;

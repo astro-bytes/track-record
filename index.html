@@ -29,6 +29,7 @@
 .routes{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 #routes button,.routes button{padding:4px 0;min-height:58px;border-radius:12px;font-size:22px;line-height:1.1}
 #routes small,.routes small{display:block;font-size:14px;font-weight:600}
+.ask{margin:2px 0 6px;font-size:15px;color:var(--soft);text-align:center}
 #claimRow{margin-top:8px}
 #claim{min-height:58px;font-size:19px;border-radius:18px}
 #station{flex:0 0 42%}
@@ -108,6 +109,7 @@
       <div><span id="thirdLabel"></span><b id="third"></b></div>
     </div>
     <div id="news" role="status"></div>
+    <p id="routeAsk" class="ask">How many trains did you use?</p>
     <div id="routes"></div>
     <div id="claimRow" class="row"><button id="station">Build station</button><button id="claim" class="gold"></button></div>
     <button id="myTickets" style="margin-top:8px"></button>
@@ -160,7 +162,7 @@
   <button id="shareSteps" class="gold">Share joining steps</button>
   <h2>Playing</h2>
   <ol>
-    <li>When you claim a route, tap its length, then <b>Claim</b>. If you tap the wrong one, tap <b>Undo</b>.</li>
+    <li>When you claim a route on the board, tap how many trains you used, then <b>Add route</b>. If you tap the wrong number, tap <b>Undo</b>.</li>
     <li>Note your tickets at any time with <b>My tickets</b>. Nobody else can see them.</li>
     <li>When someone has 2 trains or fewer, every phone says it's the last turn.</li>
     <li>At the end, mark each ticket <b>Made</b> or <b>Missed</b> and hand them in. All the scores appear together.</li>
@@ -187,6 +189,7 @@
 <dialog id="build" aria-labelledby="buildTitle">
   <div class="bar"><button aria-label="Close">✕</button><h1 id="buildTitle"></h1></div>
   <p id="buildLeft" style="text-align:center;margin:8px 0"></p>
+  <p class="ask">How many trains did they use?</p>
   <div id="buildRoutes" class="routes"></div>
   <button id="buildClaim" class="gold" style="margin-top:10px"></button>
   <button id="buildStation" style="margin-top:10px">Build station</button>
