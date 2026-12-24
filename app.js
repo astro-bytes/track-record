@@ -283,30 +283,36 @@ $('ticketSave').onclick = () => {
 $('ticketForm').onclose = () => { tickets = null; };
 
 // ---- Score sheet and rules ----
-$('openSheet').onclick = () => { drawSheet(); openPanel('sheet'); };
+$('openSheet').onclick = () => { openPanel('sheet'); drawSheet(); };   // open first, so names can be measured
 function drawSheet() {
   const s = state, over = s.phase === 'over', extra = [];
   $('sheetTitle').textContent = over ? 'Score sheet' : 'Routes';
   $('sheetTable').hidden = !over;
   if (over) drawTotals(s); else $('sheetTable').replaceChildren();
   if (fullMap(s)) for (const p of s.players) {
-    const box = el('div', null, 'owns'), routes = p.built.filter(m => m.a), stations = p.built.filter(m => m.city);
-    box.append(el('b', nameOf(s, p)));
-    if (over) for (const t of p.tickets) box.append(el('div', `${t.made ? '✓' : '✕'} Ticket: ${t.a} to ${t.b}, ${signed(t.made ? t.value : -t.value)}`, t.made ? 'made' : 'missed'));
-    for (const m of routes) box.append(el('div', `${m.a} to ${m.b}, ${m.route}`));
-    for (const m of stations) box.append(el('div', `Station in ${m.city}`));
-    if (!routes.length && !stations.length) box.append(el('div', 'Nothing built yet'));
+    const routes = p.built.filter(m => m.a), stations = p.built.filter(m => m.city), made = p.tickets.filter(t => t.made).length, missed = p.tickets.length - made;
+    const box = el('li', null, p.id === s.me ? 'me' : ''), top = el('div', null, 'top'), stops = el('div', null, 'stops');
+    const line = (text, value) => { const d = el('div'); d.append(el('span', text), el('b', value)); stops.append(d); };
+    top.append(el('b', nameOf(s, p)), el('span', over && p.tickets.length ? `${plural(made, 'ticket')} made${missed ? `, ${missed} missed` : ''}` : plural(routes.length, 'route'), 'sub'));
+    if (over) for (const t of p.tickets) line(`${t.made ? '✓' : '✕'} ${t.a} to ${t.b}`, signed(t.made ? t.value : -t.value));
+    for (const m of [...routes].sort((a, b) => b.route - a.route)) line(`${m.a} to ${m.b}`, plural(m.route, 'train'));
+    for (const m of stations) line(`Station in ${m.city}`, '');
+    if (!routes.length && !stations.length) line('Nothing built yet', '');
+    box.append(top, stops);
     extra.push(box);
   }
-  $('sheetMore').replaceChildren(...extra);
+  const all = el('ul', null, 'ladder'); all.append(...extra);
+  $('sheetMore').replaceChildren(...(extra.length ? [...(over ? [el('h2', 'Tickets and routes')] : []), all] : []));
 }
 function drawTotals(s) {
   const europe = mapOf(s).stations > 0, ps = [...s.players].sort((a, b) => b.won - a.won || b.score - a.score);
-  $('sheetTable').className = ps.some(p => nameOf(s, p).length > 7) || ps.length > 4 ? 'narrow wide' : '';
-  const row = (label, get) => { const tr = el('tr'); tr.append(el('th', label), ...ps.map(p => el('td', get(p)))); return tr; };
-  const head = el('tr'); head.append(el('th', ''), ...ps.map(p => { const th = el('th'); th.append(el('span', nameOf(s, p))); return th; }));
-  $('sheetTable').replaceChildren(head, row('Routes', p => p.parts.routes), row('Tickets', p => signed(p.parts.tickets)),
-    ...(europe ? [row('Stations', p => p.parts.stations)] : []), row('Longest', p => p.parts.longest), row('Made', p => `${p.parts.made}/${p.tickets.length}`), row('Total', p => p.score));
+  $('sheetTable').style.setProperty('--label', '68px');
+  sheetGrid('', ps.map(p => ({ name: nameOf(s, p), me: p.id === s.me, total: p.score, lead: p.won })), [
+    { label: 'Routes', cells: ps.map(p => ({ text: p.parts.routes })) },
+    { label: 'Tickets', cells: ps.map(p => ({ text: signed(p.parts.tickets), sub: `${p.parts.made} of ${p.tickets.length} made`, mark: p.parts.tickets < 0 ? 'bad' : '' })) },
+    ...(europe ? [{ label: 'Stations left', cells: ps.map(p => ({ text: signed(p.parts.stations) })) }] : []),
+    { label: europe ? 'Longest path' : 'Longest route', cells: ps.map(p => p.parts.longest ? { text: signed(p.parts.longest), mark: 'best' } : { text: '·', mark: 'dim' }) },
+  ]);
 }
 
 function drawRules() {
