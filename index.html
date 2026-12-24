@@ -34,6 +34,22 @@
 #claim{min-height:58px;font-size:19px;border-radius:18px}
 #station{flex:0 0 42%}
 #news.alert{background:var(--gold);color:var(--ink);border-radius:12px;padding:8px 10px;margin:8px 0}
+#news.tall{min-height:50px}
+#cities{margin-top:10px}
+#cities .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+#cities button{min-height:48px;padding:4px 8px;font-size:16px;border-radius:12px}
+#cities h2{margin:14px 0 8px}
+#cities.ways{display:grid;gap:6px}
+#cities.ways button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:6px 14px;text-align:left;font-size:18px}
+#cities.ways small{display:block;font-size:14px;font-weight:600}
+#pickBack{padding:0}
+.owns{background:var(--deep);border-radius:12px;padding:10px 14px;margin-top:8px;font-size:16px}
+.owns>b{font-size:17px}
+.owns .made{color:var(--gold);font-weight:700}
+.owns .missed{color:var(--soft)}
+.ticket .where{flex:1}
+.ticket small{display:block;color:var(--soft);font-size:14px}
+.ticket .where+b{flex:none}
 #longBox{background:var(--deep);border-radius:16px;padding:12px 14px;margin-top:10px}
 #longBox h2{margin:0 0 8px}
 #longList{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
@@ -144,13 +160,13 @@
   <h2>If you're hosting</h2>
   <ol>
     <li>Type your name and tap <b>Create game</b>.</li>
-    <li>Tap <b>Change setup</b> to pick the USA or Europe map.</li>
+    <li>Tap <b>Change setup</b> to pick the USA or Europe map, and how people add routes.</li>
     <li>Show people the QR code, or share the joining steps below.</li>
     <li>Tap <b>Players</b> to add people without a phone.</li>
     <li>Tap <b>Start game</b>.</li>
     <li>For anyone without a phone, tap <b>Add</b> next to their name when they build.</li>
     <li>After everyone's last turn, tap <b>Count tickets</b>.</li>
-    <li>Pick who has the longest route, then tap <b>Reveal scores</b>.</li>
+    <li>Once everyone has handed in, tap <b>Reveal scores</b>. In a Quick game, pick who has the longest route first.</li>
   </ol>
   <p>The game runs on your phone, so keep this page open and your phone charged. If it closes, open the site again and tap <b>Resume your game</b>.</p>
   <h2>If you're joining</h2>
@@ -162,10 +178,10 @@
   <button id="shareSteps" class="gold">Share joining steps</button>
   <h2>Playing</h2>
   <ol>
-    <li>When you claim a route on the board, tap how many trains you used, then <b>Add route</b>. If you tap the wrong number, tap <b>Undo</b>.</li>
+    <li>When you claim a route on the board, tap <b>Add a route</b> and pick the two cities. In a Quick game, tap how many trains you used instead. To fix a mistake, tap <b>Undo</b>.</li>
     <li>Note your tickets at any time with <b>My tickets</b>. Nobody else can see them.</li>
     <li>When someone has 2 trains or fewer, every phone says it's the last turn.</li>
-    <li>At the end, mark each ticket <b>Made</b> or <b>Missed</b> and hand them in. All the scores appear together.</li>
+    <li>At the end, hand in your tickets and all the scores appear together. With the full map, the app checks them for you. In a Quick game, mark each one <b>Made</b> or <b>Missed</b>.</li>
   </ol>
   <p>Once you're in a game, tap <b>Rules</b> for a quick guide to the setup your host picked.</p>
 </dialog>
@@ -179,17 +195,21 @@
     <label for="map">Map</label>
     <select id="map"></select>
     <p id="mapAbout" style="margin:6px 0 0;color:var(--soft)"></p>
+    <label for="entry">Adding routes</label>
+    <select id="entry"><option value="map">Full map</option><option value="quick">Quick</option></select>
+    <p id="entryAbout" style="margin:6px 0 0;color:var(--soft)"></p>
     <button class="gold" style="margin-top:14px">Use this setup</button>
   </form>
 </dialog>
 <dialog id="sheet" aria-labelledby="sheetTitle">
   <div class="bar"><button aria-label="Close">✕</button><h1 id="sheetTitle">Score sheet</h1></div>
   <table id="sheetTable"></table>
+  <div id="sheetMore"></div>
 </dialog>
 <dialog id="build" aria-labelledby="buildTitle">
   <div class="bar"><button aria-label="Close">✕</button><h1 id="buildTitle"></h1></div>
   <p id="buildLeft" style="text-align:center;margin:8px 0"></p>
-  <p class="ask">How many trains did they use?</p>
+  <p id="buildAsk" class="ask">How many trains did they use?</p>
   <div id="buildRoutes" class="routes"></div>
   <button id="buildClaim" class="gold" style="margin-top:10px"></button>
   <button id="buildStation" style="margin-top:10px">Build station</button>
@@ -200,13 +220,22 @@
   <div class="bar"><button aria-label="Close without saving">✕</button><h1 id="ticketTitle"></h1></div>
   <p id="ticketNote" style="margin:8px 0 12px"></p>
   <form id="ticketAdd" class="row"><input id="ticketValue" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="Ticket points" aria-label="Ticket points"><button>Add</button></form>
+  <button id="ticketPick" hidden>Add a ticket</button>
   <div id="ticketList" style="margin-top:12px"></div>
   <div class="foot"><button id="ticketSave" class="gold"></button></div>
+</dialog>
+<dialog id="picker" aria-labelledby="pickTitle">
+  <div class="bar"><button aria-label="Close">✕</button><h1 id="pickTitle"></h1></div>
+  <button id="pickBack" class="link">Pick a different city</button>
+  <p id="pickAsk" class="ask"></p>
+  <div id="findBox"><input id="cityFind" type="search" autocomplete="off" placeholder="Find a city" aria-label="Find a city"></div>
+  <div id="cities"></div>
 </dialog>
 <div id="err" role="alert" hidden></div>
 
 <script src="qrcode.js"></script>
 <script src="peerjs.min.js"></script>
+<script src="maps.js"></script>
 <script src="game.js"></script>
 <script src="core.js"></script>
 <script src="app.js"></script>
