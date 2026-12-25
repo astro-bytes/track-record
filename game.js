@@ -1,3 +1,4 @@
+const VERSION = '9, Dec 24, 2026';   // set when publishing
 // Rules and scoring. This runs on the host's phone, which is the only copy of the game that counts.
 const Game = (() => {
 const MAX_PLAYERS = 5;
@@ -109,9 +110,10 @@ function cleanName(value) {
 function join(room, rawName, noPhone = false) {
   const name = cleanName(rawName);
   const same = room.players.find(p => p.name.toLowerCase() === name.toLowerCase());
-  // Someone whose phone lost its place can get back in by typing the same name.
-  if (same && !noPhone && !same.online && same.id !== room.host) { same.token = newId(); return same; }
-  need(!same, 'Someone already has that name.');
+  // Someone whose phone lost its place, or who was playing without one, can get in by typing the same name.
+  if (same && !noPhone && (same.noPhone || !same.online) && same.id !== room.host) { same.noPhone = false; same.token = newId(); return same; }
+  need(!same || !noPhone, `${same?.name} is already in the game. They can get back in on their own phone.`);
+  need(!same, `${same?.name} is already playing. If that's you, close your other tab and try again. If not, pick another name.`);
   need(room.players.length < MAX_PLAYERS, `This game is full. It takes up to ${MAX_PLAYERS} players.`);
   need(room.phase === 'lobby' || room.phase === 'play', 'This game is almost over. Join the next one.');
   const player = { id: newId(), token: newId(), name, online: true, noPhone, moves: [], tickets: [], done: false };
