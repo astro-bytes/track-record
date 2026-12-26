@@ -2,6 +2,7 @@
 "use strict";
 const APP = {
   key: 'track', name: 'Track Record', least: 2, ordered: false,
+  note: "Unofficial. Not affiliated with or endorsed by Days of Wonder or Asmodee.",
   invite: 'Join our Ticket to Ride game on Track Record!',
   lastStep: 'Add each route you claim, and keep your tickets secret until the end.',
   describe: o => `${Game.MAPS[o.map].name} map. ${o.entry === 'map' ? 'Pick routes and tickets by city.' : 'Add routes by number of trains.'}`,
@@ -75,7 +76,7 @@ function drawPlayers(s) {
     const li = el('li', null, 'p' + (p.id === s.me ? ' me' : '') + (gold ? ' done' : '')), who = el('div', null, 'who'), note = noteFor(s, p);
     who.append(el('span', nameOf(s, p), 'n'));
     if (note) who.append(el('small', note));
-    li.append(who);
+    li.append(who); li.dataset.face = p.id;
     if (editing) editButtons(li, s, p, i, shown.length);
     else if (canActFor(s, p) && (canBuild(s) || s.phase === 'tickets')) {
       const b = el('button', canBuild(s) ? 'Add' : 'Tickets', 'proxy');
